@@ -7,6 +7,9 @@
   "triggers": {
     "crons": ["0 * * * *"]
   },
+  "observability": {
+    "enabled": true
+  },
   "d1_databases": [
     {
       "binding": "DB",
