@@ -1,0 +1,25 @@
+name: Upstream Check
+
+on:
+  schedule:
+    - cron: '17 2 * * 1'  # Mondays 02:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Report upstream commits not merged into this fork
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          UPSTREAM: beilunyang/moemail
+          BRANCH: master
+        run: scripts/upstream-check.sh
