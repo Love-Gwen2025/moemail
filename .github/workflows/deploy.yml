@@ -14,6 +14,18 @@ jobs:
         with:
           fetch-depth: 0  # Get full git history for checking file changes
 
+      # Reporting only: a deploy (or a rollback to an older tag) must not depend on upstream being reachable.
+      - name: Report upstream commits missing from this deploy
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          git fetch --quiet https://github.com/beilunyang/moemail.git master
+          behind=$(git rev-list --count HEAD..FETCH_HEAD)
+          if [ "$behind" -gt 0 ]; then
+            echo "::warning title=落后上游::本次部署缺少上游的 ${behind} 个提交，列表见运行摘要。"
+            { echo "### 本次部署缺少的上游提交（${behind} 个）"; echo '```'; git log --oneline HEAD..FETCH_HEAD; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Get previous tag
         id: previoustag
         if: github.event_name == 'push'
@@ -34,6 +46,9 @@ jobs:
 
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Test
+        run: pnpm exec bun test workers scripts
 
       - name: Run deploy script
         env:
